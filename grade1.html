@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>1학년 시험 시계 · 익산부송중학교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b12; --bg2:#0f1524;
+  --panel:rgba(255,255,255,0.04); --panel-strong:rgba(255,255,255,0.075);
+  --line:rgba(255,255,255,0.09); --line-strong:rgba(255,255,255,0.16);
+  --ink:#f5f8fc; --muted:#98a4ba; --muted2:#5c6982;
+  --blue:#5aa9ff; --blue-soft:rgba(90,169,255,0.14);
+  --teal:#2dd4bf; --teal-soft:rgba(45,212,191,0.14);
+  --red:#ff6b6b; --red-soft:rgba(255,107,107,0.13);
+  /* 1학년 색 */
+  --acc:#ffc24d; --acc2:#ff9a2e; --acc-soft:rgba(255,186,77,0.16); --acc-line:rgba(255,186,77,0.5); --glow:rgba(255,186,77,0.12);
+  --r-sm:12px; --r-md:16px; --r-lg:20px; --r-xl:26px;
+  --shadow-card:0 18px 44px -18px rgba(0,0,0,0.55);
+  /* 인터넷이 안 될 때도 비슷한 모양이 나오도록 로컬 대체 글꼴 지정 */
+  --font-sans:'IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  --font-mono:'IBM Plex Mono','Roboto Mono','Consolas','DejaVu Sans Mono','Droid Sans Mono',monospace;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:var(--font-sans);color:var(--ink);
+  background:
+    radial-gradient(1000px 620px at 15% -10%, var(--glow), transparent 58%),
+    radial-gradient(1000px 620px at 102% -4%, var(--glow), transparent 54%),
+    linear-gradient(158deg,var(--bg2) 0%, var(--bg) 62%);
+  background-color:var(--bg);
+  position:relative;
+}
+
+/* ===== 고정 디자인 캔버스 (1600×900) → 화면에 맞게 자동 축소/확대 ===== */
+#stage{
+  position:absolute;top:0;left:0;
+  width:1600px;height:900px;
+  transform-origin:top left;
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:34px 44px 40px;
+  gap:22px;
+}
+#stage::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+  background-size:52px 52px;
+  mask-image:radial-gradient(1250px 640px at 50% 14%, #000 26%, transparent 82%);pointer-events:none;
+}
+
+.grade-strip{
+  position:absolute;top:0;left:0;right:0;height:6px;
+  background:linear-gradient(90deg,var(--acc),var(--acc2));flex:none;z-index:5;
+  box-shadow:0 0 24px var(--glow);
+}
+
+/* ===== 헤더 ===== */
+.header{
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  flex:none;z-index:2;padding-bottom:2px;
+}
+.brand{display:flex;align-items:center;gap:18px;min-width:0;flex-wrap:wrap}
+.brand .mark{
+  width:16px;height:16px;border-radius:5px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  box-shadow:0 0 20px var(--acc);flex:none;
+}
+.school{font-size:40px;font-weight:700;letter-spacing:-0.025em;line-height:1}
+.grade-badge{
+  font-size:26px;font-weight:800;line-height:1;padding:9px 20px;border-radius:var(--r-sm);
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b0f17;
+  box-shadow:0 8px 22px -8px var(--acc);
+}
+.exam-name{
+  font-size:19px;color:var(--muted);font-weight:500;white-space:nowrap;
+  padding-left:18px;margin-left:2px;border-left:1px solid var(--line-strong);
+}
+
+/* ===== 노트북 평가 안내 (1교시 종이 시험 때는 숨김) ===== */
+.notice{
+  flex:none;padding:20px 32px;background:var(--teal-soft);
+  border:1px solid rgba(45,212,191,0.42);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-card);z-index:2;
+  display:flex;align-items:center;gap:30px;
+}
+.notice .tag{
+  display:flex;align-items:center;font-weight:800;color:#8ff0e2;
+  font-size:24px;white-space:nowrap;flex:none;
+  padding-right:28px;border-right:1px solid rgba(45,212,191,0.34);align-self:stretch;
+}
+.notice .msg{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.notice .msg .l1{font-size:25px;font-weight:600;color:#d5f7f1;line-height:1.25;white-space:nowrap}
+.notice .msg .l1 b{color:#fff;font-weight:800}
+.notice .msg .l2{font-size:36px;font-weight:800;color:#fff;line-height:1.2;letter-spacing:-0.015em;white-space:nowrap}
+
+/* ===== 본문 ===== */
+.main{
+  display:grid;grid-template-columns:1.22fr 1fr;gap:34px;
+  z-index:1;align-items:stretch;flex:1;min-height:0;
+}
+.clock-col{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  justify-content:center;gap:24px;min-width:0;min-height:0;
+}
+.date-line{font-size:34px;color:#cfd8e8;font-weight:600;letter-spacing:0.005em}
+.clock{
+  font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-weight:600;font-size:220px;line-height:0.82;letter-spacing:0.004em;
+  text-shadow:0 10px 46px rgba(0,0,0,0.5);white-space:nowrap;
+}
+
+.status{
+  border:1px solid var(--line);background:var(--panel);border-radius:var(--r-xl);
+  padding:22px 30px;position:relative;overflow:hidden;transition:.3s;width:100%;text-align:left;
+  box-shadow:var(--shadow-card);backdrop-filter:blur(2px);
+}
+.status::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--muted2);transition:.3s}
+.status[data-phase="exam"]{background:var(--acc-soft);border-color:var(--acc-line)}
+.status[data-phase="exam"]::before{background:linear-gradient(var(--acc),var(--acc2));box-shadow:0 0 24px var(--acc)}
+.status[data-phase="last5"]{background:var(--red-soft);border-color:rgba(255,107,107,0.5)}
+.status[data-phase="last5"]::before{background:var(--red);box-shadow:0 0 24px var(--red)}
+.status[data-phase="break"]{background:var(--teal-soft);border-color:rgba(45,212,191,0.4)}
+.status[data-phase="break"]::before{background:var(--teal)}
+.status-top{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.dot{width:13px;height:13px;border-radius:50%;background:var(--muted)}
+.status[data-phase="exam"] .dot{background:var(--acc);animation:pulse 1.6s ease-in-out infinite}
+.status[data-phase="last5"] .dot{background:var(--red);animation:pulse 1s ease-in-out infinite}
+.status[data-phase="break"] .dot{background:var(--teal)}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+.status-kicker{font-size:22px;font-weight:700;color:#e6ecf6}
+.status-main{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.status-subject{font-size:48px;font-weight:800;line-height:1.04;letter-spacing:-0.015em}
+.countdown{text-align:right;flex:none}
+.countdown .label{font-size:16px;color:var(--muted);font-weight:500;margin-bottom:3px}
+.countdown .value{
+  font-family:var(--font-mono);font-variant-numeric:tabular-nums;
+  font-size:56px;font-weight:600;line-height:1;
+}
+.status[data-phase="last5"] .countdown .value{color:#ff9a9a}
+.progress{margin-top:16px;height:9px;border-radius:99px;background:rgba(255,255,255,0.09);overflow:hidden}
+.progress > i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .9s linear}
+.status[data-phase="last5"] .progress > i{background:var(--red)}
+
+/* 오른쪽: 일정 */
+.schedule{
+  border:1px solid var(--line);background:var(--panel);border-radius:var(--r-xl);
+  padding:24px 26px;display:flex;flex-direction:column;min-width:0;min-height:0;
+  box-shadow:var(--shadow-card);backdrop-filter:blur(2px);
+}
+.sched-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex:none}
+.sched-title{font-size:27px;font-weight:700}
+.sched-grade{
+  font-size:19px;color:var(--acc);font-weight:800;
+  padding:6px 14px;border-radius:99px;background:var(--acc-soft);border:1px solid var(--acc-line);
+}
+
+.rows{display:flex;flex-direction:column;justify-content:space-between;gap:16px;flex:1;min-height:0}
+.row{
+  display:flex;align-items:center;gap:18px;padding:0 24px;flex:1;
+  border:1px solid var(--line);border-radius:var(--r-md);background:rgba(255,255,255,0.018);
+  transition:.25s;position:relative;
+}
+.row.done{opacity:0.45}
+.row.now{
+  background:var(--acc-soft);border:2px solid var(--acc);transform:scale(1.015);opacity:1;
+  animation:nowpulse 1.9s ease-in-out infinite;
+}
+@keyframes nowpulse{0%,100%{box-shadow:0 16px 40px rgba(0,0,0,.35),0 0 22px -8px var(--acc)}50%{box-shadow:0 16px 40px rgba(0,0,0,.35),0 0 48px 0px var(--acc)}}
+.now-badge{display:none}
+.row.now .now-badge{
+  display:inline-flex;align-items:center;gap:6px;position:absolute;top:-15px;left:20px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b0f17;font-weight:800;font-size:17px;
+  padding:6px 18px;border-radius:99px;box-shadow:0 6px 16px rgba(0,0,0,.45);
+  animation:badgepulse 1.5s ease-in-out infinite;
+}
+@keyframes badgepulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.row .pcol{display:flex;flex-direction:column;gap:7px;width:92px;flex:none;align-items:flex-start}
+.row .period{font-size:22px;font-weight:700;color:var(--muted);line-height:1}
+.row.now .period{color:var(--acc)}
+.row .mode{
+  font-size:14px;font-weight:700;line-height:1;padding:5px 9px;border-radius:7px;white-space:nowrap;
+  color:#8ff0e2;background:var(--teal-soft);border:1px solid rgba(45,212,191,0.35);
+}
+.row .mode.paper{color:#cfd8e8;background:rgba(255,255,255,0.06);border-color:var(--line-strong)}
+.row .subj{flex:1;font-size:38px;font-weight:800;letter-spacing:-0.015em;line-height:1;white-space:nowrap}
+.row.now .subj{font-size:42px}
+.row .time{
+  font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none;
+  font-size:27px;font-weight:700;color:var(--ink);
+}
+.row.now .time{color:var(--acc)}
+
+/* 시각 동기화 표시 (작게, 오른쪽 아래) */
+.sync{
+  position:absolute;right:44px;bottom:12px;font-size:13px;color:var(--muted2);
+  font-weight:500;z-index:3;letter-spacing:0.01em;
+}
+.sync.ok::before{content:"● ";color:var(--teal)}
+.sync.device::before{content:"● ";color:#e0a43c}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="grade-strip"></div>
+
+  <header class="header">
+    <div class="brand">
+      <span class="mark"></span>
+      <span class="school">익산부송중학교</span>
+      <span class="grade-badge">1학년</span>
+      <span class="exam-name">2026학년도 2학기 기말고사 · 12월 7일(월)</span>
+    </div>
+  </header>
+
+  <section class="notice" id="notice" style="display:none">
+    <div class="tag">💻 노트북 평가 안내</div>
+    <div class="msg">
+      <div class="l1">이 평가는 <b>2027년 노트북 서·논술형 평가</b>를 준비하기 위한 <b>테스트</b>입니다.</div>
+      <div class="l2">부담 없이 편안한 마음으로 응시하세요 😊</div>
+    </div>
+  </section>
+
+  <main class="main">
+    <section class="clock-col">
+      <div class="date-line" id="date">날짜 불러오는 중…</div>
+      <div class="clock" id="clock">00:00</div>
+      <div class="status" id="status" data-phase="idle">
+        <div class="status-top">
+          <span class="dot"></span>
+          <span class="status-kicker" id="statusKicker">—</span>
+        </div>
+        <div class="status-main">
+          <div class="status-subject" id="statusSubject">—</div>
+          <div class="countdown" id="countdownBox">
+            <div class="label" id="cdLabel">남은 시간</div>
+            <div class="value" id="cdValue">--:--</div>
+          </div>
+        </div>
+        <div class="progress" id="progressWrap" style="display:none"><i id="progressBar"></i></div>
+      </div>
+    </section>
+
+    <aside class="schedule">
+      <div class="sched-head">
+        <span class="sched-title" id="schedTitle">📅 시험 일정</span>
+        <span class="sched-grade">1학년 일정</span>
+      </div>
+      <div class="rows" id="rows"></div>
+    </aside>
+  </main>
+
+  <div class="sync" id="sync">시각 확인 중…</div>
+</div>
+
+<script>
+/* ===== 화면 맞춤 + 가장자리 안전 여백 =====
+   전자칠판 테두리/오버스캔에 가려지지 않도록 화면 가장자리에 여백을 둠.
+   값을 키우면 여백이 커지고 내용이 작아집니다. (0.05 = 화면의 5%) */
+const BASE_W = 1600, BASE_H = 900;
+const SAFE_TOP    = 0.05;
+const SAFE_BOTTOM = 0.05;
+const SAFE_X      = 0.015;
+
+function viewport(){
+  const de = document.documentElement;
+  let w = de.clientWidth || window.innerWidth;
+  let h = de.clientHeight || window.innerHeight;
+  if(window.visualViewport){
+    w = Math.min(w, Math.round(window.visualViewport.width));
+    h = Math.min(h, Math.round(window.visualViewport.height));
+  }
+  return {w, h};
+}
+function fitStage(){
+  const stage = document.getElementById('stage');
+  const {w, h} = viewport();
+  const availW = w * (1 - SAFE_X*2);
+  const availH = h * (1 - SAFE_TOP - SAFE_BOTTOM);
+  const s = Math.min(availW/BASE_W, availH/BASE_H);
+  const offX = w*SAFE_X   + (availW - BASE_W*s)/2;
+  const offY = h*SAFE_TOP + (availH - BASE_H*s)/2;
+  stage.style.transform = `translate(${offX}px, ${offY}px) scale(${s})`;
+}
+window.addEventListener('resize', fitStage);
+window.addEventListener('orientationchange', ()=>setTimeout(fitStage,200));
+if(window.visualViewport){ window.visualViewport.addEventListener('resize', fitStage); }
+fitStage();
+setTimeout(fitStage, 300);
+setTimeout(fitStage, 1000);
+
+/* ===== 시험 데이터 (1학년 · 2026-12-07 월) =====
+   paper:true  → 종이 시험지 (노트북 평가 안내 문구를 띄우지 않음)
+   paper:false → 노트북 평가 */
+const EXAM_DAY = { y:2026, m:12, d:7, dow:"월" };
+const PERIODS = [
+  { p:1, subj:"국어",        s:"09:00", e:"09:45", paper:true  },
+  { p:2, subj:"수학",        s:"10:00", e:"10:45", paper:false },
+  { p:3, subj:"국어 · 과학", s:"11:00", e:"11:45", paper:false },
+  { p:4, subj:"사회 · 영어", s:"11:55", e:"12:40", paper:false },
+];
+const LAST_WARN_SEC = 5*60;   /* 종료 5분 전부터 빨간색으로 표시 */
+
+/* ===== 시각: 표준시 동기화 + 한국표준시(KST) ===== */
+let offsetMs = 0;
+let syncState = 'pending';
+
+/* 미리보기용: 주소 끝에 ?t=2026-12-07T10:20 을 붙이면 그 시각으로 화면을 확인할 수 있음 */
+const SIM = (()=>{ try{
+  const v = new URLSearchParams(location.search).get('t'); if(!v) return null;
+  const d = new Date(v); return isNaN(d) ? null : d;
+}catch(e){ return null; } })();
+if(SIM){ offsetMs = SIM.getTime() - Date.now(); syncState = 'sim'; }
+
+function nowKST(){
+  const base = new Date(Date.now() + offsetMs);
+  if(SIM) return base;
+  try{
+    const d = new Date(base.toLocaleString('en-US', { timeZone:'Asia/Seoul' }));
+    if(!isNaN(d)) return d;
+  }catch(e){}
+  return base;
+}
+async function fetchWithTimeout(url, opts, ms){
+  const ctl = ('AbortController' in window) ? new AbortController() : null;
+  const timer = ctl ? setTimeout(()=>ctl.abort(), ms) : null;
+  try{ return await fetch(url, Object.assign({cache:'no-store'}, opts, ctl?{signal:ctl.signal}:{})); }
+  finally{ if(timer) clearTimeout(timer); }
+}
+const TIME_SOURCES = [
+  async ()=>{
+    if(!/^https?:$/.test(location.protocol)) throw 0;
+    const t0=Date.now();
+    const r=await fetchWithTimeout(location.href, {method:'HEAD'}, 5000);
+    const t1=Date.now();
+    const h=r.headers.get('Date'); if(!h) throw 0;
+    return { server:Date.parse(h)+500, t0, t1 };
+  },
+  async ()=>{
+    const t0=Date.now();
+    const r=await fetchWithTimeout('https://timeapi.io/api/time/current/zone?timeZone=UTC', {}, 5000);
+    const j=await r.json();
+    const t1=Date.now();
+    return { server:Date.parse(String(j.dateTime).replace(/(\.\d{3})\d+/,'$1')+'Z'), t0, t1 };
+  },
+  async ()=>{
+    const t0=Date.now();
+    const r=await fetchWithTimeout('https://worldtimeapi.org/api/timezone/Asia/Seoul', {}, 5000);
+    const j=await r.json();
+    const t1=Date.now();
+    return { server:Date.parse(String(j.utc_datetime).replace(/(\.\d{3})\d+/,'$1')), t0, t1 };
+  },
+];
+async function syncTime(){
+  if(SIM) return;
+  for(const src of TIME_SOURCES){
+    try{
+      const {server,t0,t1} = await src();
+      if(isNaN(server) || t1-t0 > 4000) continue;
+      offsetMs = server - (t0+t1)/2;
+      syncState = 'ok'; renderSync(); tick(); return;
+    }catch(e){}
+  }
+  if(syncState!=='ok'){ syncState='device'; renderSync(); }
+}
+function renderSync(){
+  const el=document.getElementById('sync');
+  el.className='sync '+(syncState==='ok'?'ok':(syncState==='device'||syncState==='sim')?'device':'');
+  if(syncState==='ok'){
+    const sec=Math.round(offsetMs/1000);
+    el.textContent = '표준시 동기화됨' + (Math.abs(sec)>=2 ? ` · 기기 시계 ${sec>0?sec+'초 느림':(-sec)+'초 빠름'}` : '');
+  }else if(syncState==='device'){
+    el.textContent='인터넷 시각 확인 실패 · 기기 시계 사용 중';
+  }else if(syncState==='sim'){
+    el.textContent='미리보기 시각 (실제 시각 아님)';
+  }else el.textContent='시각 확인 중…';
+}
+
+/* ===== 화면 꺼짐 방지 (Wake Lock) ===== */
+let wakeLock = null;
+async function keepAwake(){
+  try{
+    if('wakeLock' in navigator && !wakeLock && document.visibilityState==='visible'){
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', ()=>{ wakeLock=null; });
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('pointerdown', keepAwake);
+
+/* ===== 도우미 ===== */
+function toSec(hm){ const [h,m]=hm.split(':').map(Number); return h*3600+m*60; }
+function pad(n){ return n.toString().padStart(2,'0'); }
+function fmtDur(sec){
+  if(sec<0) sec=0;
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  return h>0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+const modeName = x => x.paper ? '종이 시험지' : '노트북';
+
+function renderRows(){
+  const rows=document.getElementById('rows'); rows.innerHTML='';
+  PERIODS.forEach(x=>{
+    const row=document.createElement('div');
+    row.className='row';
+    row.dataset.period=x.p;
+    row.innerHTML=`
+      <span class="now-badge"></span>
+      <span class="pcol">
+        <span class="period">${x.p}교시</span>
+        <span class="mode${x.paper?' paper':''}">${x.paper?'📝 종이':'💻 노트북'}</span>
+      </span>
+      <span class="subj">${x.subj}</span>
+      <span class="time">${x.s} ~ ${x.e}</span>`;
+    rows.appendChild(row);
+  });
+}
+
+/* 지금이 어느 구간인지 */
+function computeState(nowSec){
+  const P=PERIODS.map(x=>({...x, ss:toSec(x.s), ee:toSec(x.e)}));
+  if(nowSec>=P[P.length-1].ee) return {phase:'after'};
+  for(let i=0;i<P.length;i++){
+    const x=P[i];
+    if(nowSec<x.ss) return {phase: i===0?'before':'break', cur:x, remain:x.ss-nowSec};
+    if(nowSec<x.ee) return {phase:'exam', cur:x, remain:x.ee-nowSec, total:x.ee-x.ss};
+  }
+}
+
+function tick(){
+  const now=nowKST();
+  document.getElementById('clock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const wd=['일','월','화','수','목','금','토'][now.getDay()];
+  document.getElementById('date').textContent =
+    `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 ${wd}요일`;
+
+  const statusEl=document.getElementById('status');
+  const kicker=document.getElementById('statusKicker');
+  const subjectEl=document.getElementById('statusSubject');
+  const cdLabel=document.getElementById('cdLabel');
+  const cdValue=document.getElementById('cdValue');
+  const progWrap=document.getElementById('progressWrap');
+  const progBar=document.getElementById('progressBar');
+  const notice=document.getElementById('notice');
+  const schedTitle=document.getElementById('schedTitle');
+  document.querySelectorAll('.row').forEach(r=>r.classList.remove('now','done'));
+  progWrap.style.display='none';
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const examDate = new Date(EXAM_DAY.y, EXAM_DAY.m-1, EXAM_DAY.d);
+  const diffDays = Math.round((examDate - today)/86400000);
+
+  /* ----- 시험일이 아님 ----- */
+  if(diffDays !== 0){
+    notice.style.display='flex';
+    schedTitle.textContent = `📅 ${EXAM_DAY.m}월 ${EXAM_DAY.d}일(${EXAM_DAY.dow}) 시험 일정`;
+    statusEl.dataset.phase='idle';
+    if(diffDays > 0){
+      kicker.textContent='다음 시험';
+      subjectEl.textContent=`1학년 · ${EXAM_DAY.m}월 ${EXAM_DAY.d}일(${EXAM_DAY.dow})`;
+      cdLabel.textContent='시험까지'; cdValue.textContent=`D-${diffDays}`;
+    }else{
+      kicker.textContent='기말고사 종료';
+      subjectEl.textContent='모두 수고했습니다 👏';
+      cdLabel.textContent=''; cdValue.textContent='';
+    }
+    return;
+  }
+
+  /* ----- 시험 당일 ----- */
+  schedTitle.textContent='📅 오늘의 시험 일정';
+  const nowSec=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+  const st=computeState(nowSec);
+
+  /* 노트북 평가 안내: 종이 시험(1교시)이 끝날 때까지는 띄우지 않음 */
+  const paperEnd = Math.max(0, ...PERIODS.filter(x=>x.paper).map(x=>toSec(x.e)));
+  notice.style.display = nowSec >= paperEnd ? 'flex' : 'none';
+
+  /* 지난 교시는 흐리게, 현재(또는 다음) 교시는 강조 */
+  PERIODS.forEach(x=>{
+    if(nowSec >= toSec(x.e)){
+      const r=document.querySelector(`.row[data-period="${x.p}"]`); if(r) r.classList.add('done');
+    }
+  });
+  if(st.cur){
+    const r=document.querySelector(`.row[data-period="${st.cur.p}"]`);
+    if(r){ r.classList.add('now'); r.querySelector('.now-badge').textContent = st.phase==='exam' ? '● 시험 중' : '● 곧 시작'; }
+  }
+
+  if(st.phase==='before'){
+    statusEl.dataset.phase='idle';
+    kicker.textContent='시험 시작 전';
+    subjectEl.textContent=`${st.cur.p}교시 ${st.cur.subj}`;
+    cdLabel.textContent='시작까지'; cdValue.textContent=fmtDur(st.remain);
+  }
+  else if(st.phase==='break'){
+    statusEl.dataset.phase='break';
+    kicker.textContent='쉬는 시간';
+    subjectEl.textContent=`다음 · ${st.cur.p}교시 ${st.cur.subj}`;
+    cdLabel.textContent='다음 교시까지'; cdValue.textContent=fmtDur(st.remain);
+  }
+  else if(st.phase==='exam'){
+    const last5 = st.remain <= LAST_WARN_SEC;
+    statusEl.dataset.phase = last5 ? 'last5' : 'exam';
+    kicker.textContent = `${st.cur.p}교시 · ${modeName(st.cur)} 평가 ` + (last5 ? '· 종료 5분 전' : '진행 중');
+    subjectEl.textContent = st.cur.subj;
+    cdLabel.textContent='남은 시간'; cdValue.textContent=fmtDur(st.remain);
+    progWrap.style.display='block';
+    progBar.style.width = (100*(st.total-st.remain)/st.total).toFixed(1)+'%';
+  }
+  else{
+    statusEl.dataset.phase='idle';
+    kicker.textContent='오늘 시험 종료'; subjectEl.textContent='수고했습니다 👏';
+    cdLabel.textContent=''; cdValue.textContent='';
+  }
+}
+
+renderRows();
+tick();
+setInterval(tick, 1000);
+renderSync();
+syncTime();
+setInterval(syncTime, 30*60*1000);   /* 30분마다 재동기화 */
+keepAwake();
+setInterval(keepAwake, 60*1000);
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fitStage); }
+</script>
+</body>
+</html>
